@@ -142,7 +142,20 @@ Release 有一個 **Windows x64 原生 PC 版**（SNESRecomp port，三語可選
 網戰用 `網戰（開大廳）.bat`（開機 launcher 入面有 NETPLAY 掣；遊戲內 Ctrl+L launcher 冇）。
 ⚠️ 網戰雙方必須用同一個語言版本。詳情見 `docs/WIN64_README_ZH.txt`。
 
-## 9. Credit
+## 9. 畫面預覽（漢化效果）
+
+同一個 frame index、同一場景，三個語言版本並排：
+
+![繁 / 簡 / 粵 三語對照](docs/screenshots/compare_three_langs.png)
+
+| 繁體中文 | 简体中文 | 粵語（香港） |
+|---|---|---|
+| ![繁體](docs/screenshots/shot_trad.png) | ![简体](docs/screenshots/shot_simp.png) | ![粵語](docs/screenshots/shot_canto.png) |
+
+> 對白氣泡 = 漢化文字（16x16 中文點陣 + 65c816 動態字型引擎）。
+> 遊戲內建嘅五十音輸入表等 UI 輔助面板維持日文原文（係玩家輸入角色名用嘅）。
+
+## 10. Credit
 
 * 原作：Konami（*Motteke Oh! Dorobou* / 盆栽, SNES）
 * 中文翻譯、字型引擎、補丁工具：**Ashley Yan**（CC BY-NC-SA 4.0）

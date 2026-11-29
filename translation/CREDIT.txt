@@ -1,0 +1,19 @@
+中文翻譯內容 Credit
+===================
+
+翻譯文字、16x16 中文字型（glyph）、65c816 動態字型引擎、IPS 補丁工具
+（ips_tool.py）以及 Windows PC 版移植工作：
+
+    作者 / Author: Ashley Yan
+    授權 / License: CC BY-NC-SA 4.0
+    https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+簡介：
+  * CC   = Creative Commons 授權
+  * BY   = 需要署名
+  * NC   = 不可商用
+  * SA   = 改編後要用相同授權發佈
+  * 4.0  = 授權版本
+
+遊戲本體《Motteke Oh! Dorobou》（盆栽）版權屬原版權方，本翻譯與其無關聯，
+亦無任何官方認可。

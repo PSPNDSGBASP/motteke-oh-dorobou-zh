@@ -129,7 +129,20 @@ VBlank DMA、2bpp planar 排版），有興趣自己 port 去其他 SNES 遊戲�
 * 遊戲本體《Motteke Oh! Dorobou》之權利屬原版權方，本 repo 與其無關聯，
   亦無任何官方認可。
 
-## 8. Credit
+## 8. Windows PC 版（無 ROM 打包）
+
+Release 有一個 **Windows x64 原生 PC 版**（SNESRecomp port，三語可選 + 網戰）。
+壓縮包 **唔含任何 ROM**，用家要自己 patch 原版再放落 `roms\\`：
+
+1. 準備乾淨原版 ROM（校驗值見上面第 1 節）
+2. 用 `patches/` 入面嘅 `.ips` 打 patch（Floating IPS / Lunar IPS 拖放，或用 `tools/ips_tool.py`）
+3. patch 好嘅 ROM **改名**後放入 `roms\\motteke_trad.sfc` / `motteke_simp.sfc` / `motteke_canto.sfc`
+4. 雙擊 `開始遊戲.bat` → 彈語言選擇 → 開始遊戲
+
+網戰用 `網戰（開大廳）.bat`（開機 launcher 入面有 NETPLAY 掣；遊戲內 Ctrl+L launcher 冇）。
+⚠️ 網戰雙方必須用同一個語言版本。詳情見 `docs/WIN64_README_ZH.txt`。
+
+## 9. Credit
 
 * 原作：Konami（*Motteke Oh! Dorobou* / 盆栽, SNES）
 * 中文翻譯、字型引擎、補丁工具：本 repo 作者

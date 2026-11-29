@@ -125,7 +125,7 @@ VBlank DMA、2bpp planar 排版），有興趣自己 port 去其他 SNES 遊戲�
 
 * 呢個 repo **只包含補丁、譯文同工具**，**唔包含任何原版 ROM 檔案**。
   原版 ROM 屬 Konami / 對應版權方所有，請自行合法取得。
-* 補丁內含嘅翻譯文字同 16x16 中文字型由本 repo 嘅作者創作，以 CC BY-NC-SA 4.0 授權。
+* 補丁內含嘅翻譯文字同 16x16 中文字型由 **Ashley Yan** 創作，以 CC BY-NC-SA 4.0 授權。
 * 遊戲本體《Motteke Oh! Dorobou》之權利屬原版權方，本 repo 與其無關聯，
   亦無任何官方認可。
 
@@ -145,4 +145,4 @@ Release 有一個 **Windows x64 原生 PC 版**（SNESRecomp port，三語可選
 ## 9. Credit
 
 * 原作：Konami（*Motteke Oh! Dorobou* / 盆栽, SNES）
-* 中文翻譯、字型引擎、補丁工具：本 repo 作者
+* 中文翻譯、字型引擎、補丁工具：**Ashley Yan**（CC BY-NC-SA 4.0）

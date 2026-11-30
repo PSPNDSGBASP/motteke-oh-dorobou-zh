@@ -36,23 +36,26 @@ sha256sum MottekeOhDorobou.sfc      # Windows: certutil -hashfile <file> SHA256
 **兩件事要留意：**
 
 1. **唔好連 512-byte SMC copier header 一齊計。** 好多人由 goodsite 落載嘅 dump 係
-   `1,573,376 bytes`（header + data）。用 patch 工具時，**Floating IPS / Lunar IPS 會自動
-   剝 header**；如果用其他工具，請先自己剝走頭 512 bytes，令檔案啱啱好係
-   `1,572,864 bytes`，再 patch。
+   `1,573,376 bytes`（header + data）。請先自己剝走頭 512 bytes，令檔案啱啱好係
+   `1,572,864 bytes`，再 patch（部分 patch 工具會自動剝 header）。
 2. **唔好用已經 patch 過嘅 ROM 做 base。** 三個漢化版之間唔可以互相 patch。
 
 ---
 
 ## 2. 點樣 patch
 
-**方法 A — Floating IPS（Windows，有 GUI，最簡單）**
-1. 開 Floating IPS → `Apply Patch` → 揀 `.ips` 檔
+**方法 A — ROM Patcher JS（網頁版，最簡單）**
+1. 開 ROM Patcher JS → `Apply Patch` → 揀 `.ips` 檔
 2. 揀你嘅原版 ROM（`MottekeOhDorobou.sfc`）
 3. 輸出檔名（例如 `motteke_trad.sfc`）→ 開始
 4. 做完用下面嘅 CRC32 對一次，應該完全一致
 
-**方法 B — Lunar IPS**（Windows / Linux，拖放就得）
+**方法 B — Flips / Lunar IPS（Windows / Linux）**
 將 `.ips` 拖落原版 ROM 上面。
+
+💡 呢啲 `.ips` 用**標準 IPS 格式**（`PATCH` + 記錄 + `EOF`，offset 係 24-bit
+big-endian **絕對位置**），所以 ROM Patcher JS、Flips、Lunar IPS、Mednafen、
+fceugx、mGBA/VBA 全部可以直接用，唔使轉格式。
 
 **方法 C — 自己行（冇 patch 工具）**
 
@@ -135,7 +138,7 @@ Release 有一個 **Windows x64 原生 PC 版**（SNESRecomp port，三語可選
 壓縮包 **唔含任何 ROM**，用家要自己 patch 原版再放落 `roms\\`：
 
 1. 準備乾淨原版 ROM（校驗值見上面第 1 節）
-2. 用 `patches/` 入面嘅 `.ips` 打 patch（Floating IPS / Lunar IPS 拖放，或用 `tools/ips_tool.py`）
+2. 用 `patches/` 入面嘅 `.ips` 打 patch（ROM Patcher JS / Flips / Lunar IPS 拖放，或用 `tools/ips_tool.py`）
 3. patch 好嘅 ROM **改名**後放入 `roms\\motteke_trad.sfc` / `motteke_simp.sfc` / `motteke_canto.sfc`
 4. 雙擊 `開始遊戲.bat` → 彈語言選擇 → 開始遊戲
 

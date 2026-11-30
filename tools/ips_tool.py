@@ -3,8 +3,19 @@
 
 The clean Japanese dump is a 12 Mbit HiROM image (1,572,864 bytes); the
 localized dumps are 16 Mbit (2,097,152 bytes) because the translation engine
-and the 16x16 glyph bank live in an expanded ROM bank. IPS expresses that as
-RLE records that grow the file, so one patch per language is enough.
+and the 16x16 glyph bank live in an expanded ROM bank.
+
+The published .ips files use the standard IPS layout:
+
+    "PATCH"
+    repeated records:
+        3 bytes  offset  (24-bit big-endian, absolute address in the ROM)
+        2 bytes  length
+        length bytes of data   (length == 0 -> RLE: 2 bytes count + 1 byte value)
+    "EOF"
+
+That is what ROM Patcher JS, Flips, Lunar IPS and friends expect, so they
+can apply the patches directly.
 
 Usage:
     ips_tool.py encode <base.sfc> <target.sfc> <out.ips>
@@ -41,14 +52,13 @@ def _be16(n: int) -> bytes:
 
 
 def encode(base: bytes, target: bytes) -> bytes:
-    """Build an IPS patch that turns base into target."""
+    """Build a standard IPS patch that turns base into target."""
     records = bytearray()
     n_base = len(base)
     i = 0
     n = len(target)
     while i < n:
-        # Can we copy a run from the base at the same offset? IPS stores the
-        # run length in two bytes, so a copy record never exceeds 0xFFFF.
+        # Copy a run straight from the base if the bytes are identical.
         run = 0
         while (i + run < n and i + run < n_base and base[i + run] == target[i + run]
                and run < 0xFFFF):
@@ -64,23 +74,30 @@ def encode(base: bytes, target: bytes) -> bytes:
             rle += 1
         records += _be24(i) + _be16(0) + _be16(rle) + bytes([value])
         i += rle
-    header = b"PATCH" + _be24(len(records)) + _be24(n)
-    return header + bytes(records)
+    return b"PATCH" + bytes(records) + b"EOF"
 
 
 def apply_ips(base: bytes, patch: bytes) -> bytes:
     """Apply an IPS patch to base.
 
-    A copy record's payload lives in the INPUT file at the record's offset,
-    so the applier has to read base -- not the patch body. RLE records carry
-    a repeat count and one value byte.
+    Handles the standard layout ("PATCH" + records + "EOF") and also the older
+    11-byte-header variant this project used before (which stored the record
+    length and the target length right after the magic).
     """
     if patch[:5] != b"PATCH":
         raise ValueError("not an IPS patch")
-    rec_len = int.from_bytes(patch[5:8], "big")
-    trg_len = int.from_bytes(patch[8:11], "big")
-    body = patch[11:11 + rec_len]
-    size_out = trg_len if trg_len else len(base)
+    legacy = False
+    if not patch.endswith(b"EOF"):
+        rec_len = int.from_bytes(patch[5:8], "big")
+        trg_len = int.from_bytes(patch[8:11], "big")
+        if len(patch) != 11 + rec_len:
+            raise ValueError("unsupported IPS variant")
+        body = patch[11:]
+        size_out = trg_len or len(base)
+        legacy = True
+    else:
+        body = patch[5:-3]
+        size_out = 0
     out = bytearray(size_out)
     pos = 0
     while pos < len(body):
@@ -92,14 +109,15 @@ def apply_ips(base: bytes, patch: bytes) -> bytes:
             pos += 2
             value = body[pos:pos + 1]
             pos += 1
-            if offset + count > size_out:
-                raise ValueError("RLE record past end of output")
-            out[offset:offset + count] = value * count
         else:
-            if offset + size > len(base):
-                raise ValueError("copy record past end of input")
-            out[offset:offset + size] = base[offset:offset + size]
+            count = size
+            value = body[pos:pos + size]
             pos += size
+        end = offset + count
+        if end > size_out:
+            out.extend(b"\x00" * (end - size_out))
+            size_out = end
+        out[offset:end] = value * count if size == 0 else value
     return bytes(out)
 
 
@@ -132,7 +150,6 @@ def main(argv) -> int:
         report("base", base)
         report("target", target)
         report("patch", patch)
-        # Round-trip: the patch must reproduce the target exactly.
         back = apply_ips(base, patch)
         print("roundtrip: %s" % ("OK" if back == target else "MISMATCH"))
         return 0 if back == target else 1
@@ -147,12 +164,11 @@ def main(argv) -> int:
         base = open(argv[2], "rb").read()
         target = open(argv[3], "rb").read()
         patch = open(argv[4], "rb").read()
-        back = apply_ips(base, patch)
-        ok = back == target
-        print("verify: %s (patch->target byte-identical: %s)" % (
-            "OK" if ok else "FAIL", ok))
+        out = apply_ips(base, patch)
+        ok = out == target
+        print("verify: %s" % ("OK" if ok else "MISMATCH"))
         return 0 if ok else 1
-    print("unknown command %r" % cmd)
+    print(__doc__)
     return 2
 
 
